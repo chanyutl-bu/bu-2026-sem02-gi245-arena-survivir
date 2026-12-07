@@ -9,8 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8778415901961571718}
-  - component: {fileID: 8648153728416473283}
-  - component: {fileID: 6998196994622653902}
+  - component: {fileID: 123094350585930906}
+  - component: {fileID: 5328326976415969000}
   - component: {fileID: 8619971283268112889}
   m_Layer: 0
   m_Name: DeathBurstVfx
@@ -34,7 +34,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!198 &8648153728416473283
+--- !u!198 &123094350585930906
 ParticleSystem:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4815,7 +4815,7 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     vectorLabel1_3: W
---- !u!199 &6998196994622653902
+--- !u!199 &5328326976415969000
 ParticleSystemRenderer:
   serializedVersion: 7
   m_ObjectHideFlags: 0

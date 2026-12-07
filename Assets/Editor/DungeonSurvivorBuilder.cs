@@ -20,8 +20,8 @@ public static class DungeonSurvivorBuilder
     private const string PrefabDir = "Assets/Prefabs";
     private const string AnimDir = "Assets/Animations";
 
-    [MenuItem("GI245/Build W1-Dirty Scene")]
-    public static void BuildW1Dirty()
+    [MenuItem("GI245/Build W2-Start Scene")]
+    public static void BuildW2Start()
     {
         ConfigureProjectSettings();
         EnsureTmpResources();
@@ -57,35 +57,93 @@ public static class DungeonSurvivorBuilder
         Transform[] spawnPoints = CreateSpawnPoints();
 
         GameObject player = CreatePlayerRoot(mats.mage, mats.dungeon, animCtrl, out GameObject visualPivot, out Transform firePoint, out Animator animator);
-        var pc = player.AddComponent<PlayerController>();
-        pc.moveSpeed = 6.5f;
-        pc.bulletPrefab = boltPrefab;
-        pc.firePoint = firePoint;
-        pc.fireCooldown = 0.22f;
-        pc.aoeRadius = 5f;
-        pc.aoeDamage = 20;
-        pc.aoeCooldown = 3f;
-        pc.aoeRingPrefab = aoeRingPrefab;
-        pc.animator = animator;
-        pc.playerSfx = player.GetComponent<AudioSource>();
-        pc.castClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_cast.wav");
-        pc.aoeClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_aoe.wav");
+        AudioSource playerAudio = player.GetComponent<AudioSource>();
+
+        GameObject hudGo = CreateHudCanvasAndReturnRoot();
+        TMP_Text hpText = hudGo.transform.Find("HPText").GetComponent<TMP_Text>();
+        TMP_Text scoreText = hudGo.transform.Find("ScoreText").GetComponent<TMP_Text>();
+        TMP_Text waveText = hudGo.transform.Find("WaveText").GetComponent<TMP_Text>();
+        Slider hpBar = hudGo.transform.Find("HPBar").GetComponent<Slider>();
+        GameObject gameOverPanel = hudGo.transform.Find("GameOverPanel").gameObject;
+
+        GameObject managersObj = new GameObject("Managers");
+        AudioSource gmAudio = managersObj.AddComponent<AudioSource>();
+        gmAudio.playOnAwake = false;
+
+        // Player components (Part A + B SRP split)
+        PlayerHealth playerHealth = player.AddComponent<PlayerHealth>();
+        SerializedObject phSo = new SerializedObject(playerHealth);
+        phSo.FindProperty("maxHp").intValue = 100;
+        phSo.FindProperty("hpText").objectReferenceValue = hpText;
+        phSo.FindProperty("hpBar").objectReferenceValue = hpBar;
+        phSo.FindProperty("gameOverPanel").objectReferenceValue = gameOverPanel;
+        phSo.FindProperty("sfxSource").objectReferenceValue = gmAudio;
+        phSo.FindProperty("hitClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_hit.wav");
+        phSo.ApplyModifiedPropertiesWithoutUndo();
+
+        PlayerInputReader inputReader = player.AddComponent<PlayerInputReader>();
+
+        PlayerMovement movement = player.AddComponent<PlayerMovement>();
+        SerializedObject pmSo = new SerializedObject(movement);
+        pmSo.FindProperty("moveSpeed").floatValue = 6.5f;
+        pmSo.FindProperty("input").objectReferenceValue = inputReader;
+        pmSo.FindProperty("health").objectReferenceValue = playerHealth;
+        pmSo.ApplyModifiedPropertiesWithoutUndo();
+
+        PlayerShooter shooter = player.AddComponent<PlayerShooter>();
+        SerializedObject psSo = new SerializedObject(shooter);
+        psSo.FindProperty("bulletPrefab").objectReferenceValue = boltPrefab;
+        psSo.FindProperty("firePoint").objectReferenceValue = firePoint;
+        psSo.FindProperty("fireCooldown").floatValue = 0.22f;
+        psSo.FindProperty("aoeRadius").floatValue = 5f;
+        psSo.FindProperty("aoeDamage").intValue = 20;
+        psSo.FindProperty("aoeCooldown").floatValue = 3f;
+        psSo.FindProperty("aoeRingPrefab").objectReferenceValue = aoeRingPrefab;
+        psSo.FindProperty("playerSfx").objectReferenceValue = playerAudio;
+        psSo.FindProperty("castClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_cast.wav");
+        psSo.FindProperty("aoeClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_aoe.wav");
+        psSo.FindProperty("input").objectReferenceValue = inputReader;
+        psSo.FindProperty("health").objectReferenceValue = playerHealth;
+        psSo.ApplyModifiedPropertiesWithoutUndo();
+
+        PlayerAnimator playerAnimator = player.AddComponent<PlayerAnimator>();
+        SerializedObject paSo = new SerializedObject(playerAnimator);
+        paSo.FindProperty("animator").objectReferenceValue = animator;
+        paSo.FindProperty("input").objectReferenceValue = inputReader;
+        paSo.FindProperty("health").objectReferenceValue = playerHealth;
+        paSo.ApplyModifiedPropertiesWithoutUndo();
+
+        // Managers components (Part A + B SRP split)
+        ScoreTracker scoreTracker = managersObj.AddComponent<ScoreTracker>();
+        SerializedObject stSo = new SerializedObject(scoreTracker);
+        stSo.FindProperty("scoreText").objectReferenceValue = scoreText;
+        stSo.FindProperty("sfxSource").objectReferenceValue = gmAudio;
+        stSo.FindProperty("scoreClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_score.wav");
+        stSo.ApplyModifiedPropertiesWithoutUndo();
+
+        WaveSpawner waveSpawner = managersObj.AddComponent<WaveSpawner>();
+        SerializedObject wsSo = new SerializedObject(waveSpawner);
+        wsSo.FindProperty("normalEnemyPrefab").objectReferenceValue = normalEnemyPrefab;
+        wsSo.FindProperty("fastEnemyPrefab").objectReferenceValue = fastEnemyPrefab;
+        SerializedProperty spProp = wsSo.FindProperty("spawnPoints");
+        spProp.arraySize = spawnPoints.Length;
+        for (int i = 0; i < spawnPoints.Length; i++)
+        {
+            spProp.GetArrayElementAtIndex(i).objectReferenceValue = spawnPoints[i];
+        }
+        wsSo.FindProperty("waveText").objectReferenceValue = waveText;
+        wsSo.FindProperty("playerHealth").objectReferenceValue = playerHealth;
+        wsSo.ApplyModifiedPropertiesWithoutUndo();
+
+        GameReloader reloader = managersObj.AddComponent<GameReloader>();
+        SerializedObject grSo = new SerializedObject(reloader);
+        grSo.FindProperty("playerHealth").objectReferenceValue = playerHealth;
+        grSo.ApplyModifiedPropertiesWithoutUndo();
 
         SetupCamera(player.transform);
-        CreateHudCanvas();
-
-        GameObject gmObj = new GameObject("GameManager");
-        var gmAudio = gmObj.AddComponent<AudioSource>();
-        gmAudio.playOnAwake = false;
-        var gm = gmObj.AddComponent<DirtyGameManager>();
-        gm.normalEnemyPrefab = normalEnemyPrefab;
-        gm.fastEnemyPrefab = fastEnemyPrefab;
-        gm.spawnPoints = spawnPoints;
-        gm.hitClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_hit.wav");
-        gm.scoreClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/sfx_score.wav");
 
         SaveSceneAndBuildSettings(scene);
-        Debug.Log("[GI245] BuildW1Dirty completed successfully.");
+        Debug.Log("[GI245] BuildW2Start completed successfully.");
     }
 
     private static void ConfigureProjectSettings()
@@ -693,7 +751,7 @@ public static class DungeonSurvivorBuilder
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    private static void CreateHudCanvas()
+    private static GameObject CreateHudCanvasAndReturnRoot()
     {
         GameObject canvasGo = new GameObject("HUDCanvas");
         Canvas canvas = canvasGo.AddComponent<Canvas>();
@@ -729,6 +787,8 @@ public static class DungeonSurvivorBuilder
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(1000f, 90f), new Color(1f, 0.35f, 0.35f));
         CreateTmpText(gameOver.transform, "RetryPrompt", "Press [R] to Retry", 34, TextAlignmentOptions.Center,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -35f), new Vector2(600f, 54f), Color.white);
+        gameOver.SetActive(false);
+        return canvasGo;
     }
 
     private static GameObject CreateUiPanel(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 anchoredPos, Vector2 sizeDelta, Color color)
