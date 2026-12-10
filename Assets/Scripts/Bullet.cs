@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// [w1-dirty] กระสุนเวท Arcane Bolt (คงไว้ใน w1-solution, รอเปลี่ยนเป็น ObjectPool ใน W3)
+/// กระสุนเวท Arcane Bolt
 /// </summary>
 public class Bullet : MonoBehaviour
 {
@@ -11,7 +11,7 @@ public class Bullet : MonoBehaviour
 
     void Start()
     {
-        // [BS-08] Destroy ตามเวลา (รอ ObjectPool ใน W3)
+        // ทำลายกระสุนเมื่อหมดอายุ
         Destroy(gameObject, lifeTime);
     }
 

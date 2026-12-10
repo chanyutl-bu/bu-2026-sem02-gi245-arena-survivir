@@ -10,7 +10,7 @@
 
 | สัปดาห์ | Starter Branch / Tag | Final Branch / Tag | สถานะ & คำอธิบาย |
 | :---: | :--- | :--- | :--- |
-| **Week 1** | `w1-starter` *(ตรงกับ `main`)* | `w1-final` | `w1-starter` มี Bug Seeds `BS-01`..`BS-09` → `w1-final` แยก God-Class / Player และปิด `BS-03` |
+| **Week 1** | `w1-starter` *(ตรงกับ `main`)* | `w1-final` | Week 1 ให้ Repro `BS-01`–`BS-03` แล้วแยก God-Class / Player เพื่อปิด `BS-03` ใน `w1-final` |
 | **Week 2** | `w2-starter` | `w2-final` *(Planned)* | `w2-starter` แตกจาก `w1-final` โดยตรง (เหมือนกันทุกประการ ยกเว้นกรณีต้องเพิ่มไฟล์ตั้งต้นสำหรับ W2) |
 | **Week 3** | `w3-starter` *(Planned)* | `w3-final` *(Planned)* | `w3-starter` แตกจาก `w2-final` (State Machine, Factory + ObjectPool, Command) |
 | **Week 4** | `w4-starter` *(Planned)* | `w4-final` *(Planned)* | `w4-starter` แตกจาก `w3-final` (Mid-Project Requirement Change) |

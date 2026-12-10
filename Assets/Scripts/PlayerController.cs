@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// [w1-dirty] PlayerController มัดรวม Input + Movement + Aim + Shooting + AOE Skill + Animation (เพื่อแยกใน Part B)
-/// ฝัง Bug Seeds: BS-03 (เรียก Singleton), BS-06 (FindObjectsOfType ใน AOE), BS-08 (Instantiate), BS-09 (Hardcoded Input)
+/// Bug Seed สำหรับ Week 1: BS-03 (เรียก Singleton)
 /// </summary>
 public class PlayerController : MonoBehaviour
 {
@@ -50,7 +50,7 @@ public class PlayerController : MonoBehaviour
 
         AimTowardMouseOrMovement(moveInput);
 
-        // 3. Primary Shooting — [BS-09] Hardcoded Input + [BS-08] Instantiate
+        // 3. Primary Shooting
         if (Input.GetMouseButton(0) && Time.time >= nextFireTime)
         {
             nextFireTime = Time.time + fireCooldown;
@@ -58,7 +58,7 @@ public class PlayerController : MonoBehaviour
             if (playerSfx != null && castClip != null) playerSfx.PlayOneShot(castClip);
         }
 
-        // 4. AOE Skill — [BS-09] Hardcoded KeyCode.Q + [BS-06] FindObjectsOfType
+        // 4. AOE Skill (Q)
         if (Input.GetKeyDown(KeyCode.Q) && Time.time >= nextAoeTime)
         {
             nextAoeTime = Time.time + aoeCooldown;

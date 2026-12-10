@@ -2,11 +2,11 @@ using UnityEngine;
 
 /// <summary>
 /// [w1-dirty] สคริปต์ศัตรูโครงกระดูกใน Dungeon Survivor
-/// ฝัง Bug Seeds: BS-02, BS-03, BS-05, BS-07, BS-08
+/// Bug Seeds สำหรับ Week 1: BS-02, BS-03
 /// </summary>
 public class DirtyEnemy : MonoBehaviour
 {
-    // [BS-05] Hardcode ค่าสเตตัสในสคริปต์ (รอแยกเป็น EnemyDataSO ใน W2)
+    // ค่าเริ่มต้นของศัตรู
     public float moveSpeed = 3.2f;
     public int maxHp = 30;
     public int damage = 10;
@@ -17,7 +17,7 @@ public class DirtyEnemy : MonoBehaviour
     [Header("Visual Polish")]
     public GameObject deathVfxPrefab;
 
-    // [BS-07] Spaghetti bool flags ซ้อนกัน (รอแปลงเป็น State Machine ใน W3)
+    // สถานะที่ใช้ตัดสินใจใน Update()
     private bool isStunned = false;
     private bool isAttacking = false;
     private bool isDead = false;
@@ -60,7 +60,7 @@ public class DirtyEnemy : MonoBehaviour
 
     private void ExecuteAttack()
     {
-        // [BS-07] ลืมเช็ก isDead หลังหน่วงเวลา → ถ้ายิงศัตรูตายระหว่างง้างตี ศพยังตี Player ได้!
+        // เช็กระยะกับ Player อีกครั้งหลังจบช่วงง้างโจมตี
         isAttacking = false;
         if (player != null && Vector3.Distance(transform.position, player.transform.position) <= attackRange + 0.6f)
         {
@@ -87,7 +87,7 @@ public class DirtyEnemy : MonoBehaviour
             // [BS-03] ผูก Singleton ตรงๆ
             DirtyGameManager.Instance.AddScore(scoreReward);
 
-            // [BS-08] Destroy ตรงๆ (รอเปลี่ยนเป็น Return to Pool ใน W3)
+            // นำศัตรูออกจาก Scene หลังให้คะแนน
             Destroy(gameObject);
         }
     }

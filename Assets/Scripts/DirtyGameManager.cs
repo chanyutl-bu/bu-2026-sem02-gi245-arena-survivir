@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// [w1-dirty] God-Class ตัวอย่างสำหรับ Week 1 — มัดรวม Health, Score, Wave Spawner, UI, Audio และ Scene Reload
-/// ฝัง Bug Seeds: BS-01, BS-03, BS-04, BS-06, BS-08
+/// Bug Seeds สำหรับ Week 1: BS-01, BS-03
 /// </summary>
 public class DirtyGameManager : MonoBehaviour
 {
@@ -35,7 +35,7 @@ public class DirtyGameManager : MonoBehaviour
     private Slider hpBar;
     private GameObject gameOverPanel;
 
-    // [BS-04] Coupling กับ AudioSource ตรงๆ
+    // AudioSource สำหรับเสียงโดนโจมตีและเสียงได้คะแนน
     private AudioSource sfxSource;
 
     void Awake()
@@ -44,7 +44,7 @@ public class DirtyGameManager : MonoBehaviour
         currentHp = maxHp;
         isGameOver = false;
 
-        // [BS-04] ถ้าถอด AudioSource ออกจาก GameObject นี้ จะพังตอน DamagePlayer / AddScore
+        // ใช้ AudioSource บน GameObject เดียวกับ GameManager
         sfxSource = GetComponent<AudioSource>();
     }
 
@@ -74,7 +74,7 @@ public class DirtyGameManager : MonoBehaviour
             return;
         }
 
-        // [BS-06] สแกนหา DirtyEnemy ทั้ง Scene ทุกเฟรม
+        // เริ่มเวฟถัดไปเมื่อ Scene ไม่มีศัตรูเหลือ
         if (FindObjectsOfType<DirtyEnemy>().Length == 0)
         {
             currentWave++;
@@ -87,7 +87,7 @@ public class DirtyGameManager : MonoBehaviour
     {
         if (isGameOver) return;
 
-        // [BS-04] เล่นเสียงก่อนหักเลือด — ถ้า sfxSource เป็น null เมธอดนี้พังกลางทาง (HP ไม่ลด)
+        // เล่นเสียงโดนโจมตีก่อนอัปเดต HP
         sfxSource.PlayOneShot(hitClip);
 
         currentHp = Mathf.Max(0, currentHp - amount);
@@ -104,7 +104,7 @@ public class DirtyGameManager : MonoBehaviour
     {
         score += pts;
 
-        // [BS-04] ผูก AudioSource ตรงๆ
+        // เล่นเสียงได้คะแนนแล้วอัปเดต HUD
         sfxSource.PlayOneShot(scoreClip);
         RefreshUI();
     }
@@ -115,7 +115,7 @@ public class DirtyGameManager : MonoBehaviour
 
         for (int i = 0; i < count; i++)
         {
-            // [BS-08] switch เลือกชนิดศัตรู + Instantiate รัวๆ (รอแก้ด้วย Factory + ObjectPool ใน W3)
+            // สุ่มประเภทของศัตรูแต่ละตัวในเวฟ
             int enemyType = Random.Range(0, 2);
             GameObject prefabToSpawn;
             switch (enemyType)
