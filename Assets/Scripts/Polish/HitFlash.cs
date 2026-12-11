@@ -37,6 +37,14 @@ public class HitFlash : MonoBehaviour
         flashRoutine = null;
     }
 
+    void OnDisable()
+    {
+        if (flashRoutine == null) return;
+        StopCoroutine(flashRoutine);
+        flashRoutine = null;
+        ApplyTint(Color.white, Color.black);
+    }
+
     private void ApplyTint(Color baseTint, Color emission)
     {
         if (renderers == null) return;

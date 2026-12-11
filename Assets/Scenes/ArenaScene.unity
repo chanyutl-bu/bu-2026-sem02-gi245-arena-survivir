@@ -2055,6 +2055,7 @@ GameObject:
   - component: {fileID: 581433297}
   - component: {fileID: 581433296}
   - component: {fileID: 581433301}
+  - component: {fileID: 581433310}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -2087,8 +2088,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2042c2f2f0d5cfe40b8abe8f956d3a65, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaveSpawner
-  normalEnemyPrefab: {fileID: 4355004893980158293, guid: 368830e6c7d582640ac50e97ed510a02, type: 3}
-  fastEnemyPrefab: {fileID: 8296521677599144854, guid: 7e18b986e056e4c4b9fbbb1b9cbf69c0, type: 3}
+  enemyFactory: {fileID: 581433310}
   spawnPoints:
   - {fileID: 1248507817}
   - {fileID: 2047567271}
@@ -2098,6 +2098,23 @@ MonoBehaviour:
   scoreTracker: {fileID: 581433298}
   waveChangedChannel: {fileID: 11400000, guid: 5dc62081fd1ca364d924dba175342fa0, type: 2}
   enemySet: {fileID: 11400000, guid: f40b08c24f7a4ed46bb83d526a2218d4, type: 2}
+--- !u!114 &581433310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 581433295}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac9ffe21880a4456a8994e9b04cc28cd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyFactory
+  registrations:
+  - kind: 0
+    prefab: {fileID: 7844943719478372564, guid: 368830e6c7d582640ac50e97ed510a02, type: 3}
+  - kind: 1
+    prefab: {fileID: 5648003828381046409, guid: 7e18b986e056e4c4b9fbbb1b9cbf69c0, type: 3}
 --- !u!114 &581433298
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3981,7 +3998,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45235fd313fd829479c56f283e6246ad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShooter
-  bulletPrefab: {fileID: 8191485995667439407, guid: 340ff353d06956f4792e8b4169d92a39, type: 3}
+  bulletPrefab: {fileID: 3569278065316908229, guid: 340ff353d06956f4792e8b4169d92a39, type: 3}
   firePoint: {fileID: 1730191727}
   fireCooldown: 0.22
   aoeRadius: 5

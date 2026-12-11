@@ -1,31 +1,56 @@
+using System;
 using UnityEngine;
 
-/// <summary>
-/// [w1-dirty] กระสุนเวท Arcane Bolt (คงไว้ใน w1-solution, รอเปลี่ยนเป็น ObjectPool ใน W3)
-/// </summary>
 public class Bullet : MonoBehaviour
 {
     public float speed = 18f;
     public int damage = 15;
     public float lifeTime = 2f;
 
-    void Start()
+    private Action<Bullet> returnToPool;
+    private float expiresAt;
+    private bool inUse;
+
+    public void PrepareForFire(Action<Bullet> release)
     {
-        // [BS-08] Destroy ตามเวลา (รอ ObjectPool ใน W3)
-        Destroy(gameObject, lifeTime);
+        returnToPool = release;
+        expiresAt = Time.time + lifeTime;
+        inUse = true;
     }
 
-    void Update()
+    private void Update()
     {
+        if (!inUse) return;
+        if (Time.time >= expiresAt)
+        {
+            FinishUse();
+            return;
+        }
+
         transform.position += transform.forward * speed * Time.deltaTime;
     }
 
-    void OnTriggerEnter(Collider other)
+    private void OnTriggerEnter(Collider other)
     {
-        if (other.TryGetComponent<DirtyEnemy>(out DirtyEnemy enemy))
+        if (isActiveAndEnabled &&
+            other.TryGetComponent<DirtyEnemy>(out DirtyEnemy enemy) && enemy.isActiveAndEnabled)
         {
-            enemy.TakeDamage(damage);
-            Destroy(gameObject);
+            FinishUse(enemy);
+        }
+    }
+
+    private void FinishUse(DirtyEnemy hit = null)
+    {
+        if (!inUse) return;
+        inUse = false;
+
+        try
+        {
+            if (hit != null) hit.TakeDamage(damage);
+        }
+        finally
+        {
+            returnToPool(this);
         }
     }
 }
