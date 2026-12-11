@@ -36,6 +36,22 @@
 
 ---
 
+## ตัวอย่างเสริม Week 2 · PlayerEventChannelSO
+
+`Assets/Events/PlayerEvents.asset` รวม `HpChanged` (ส่ง HP ล่าสุดเป็น `int`) และ `Died` (ไม่มี payload) ไว้ใน Asset เดียว เป็นทางเลือกสำหรับ Event ที่อยู่ในระบบ Player เดียวกัน
+
+ถ้าลองปรับ `ArenaScene` ให้ใช้ตัวอย่างนี้ ให้กำหนด `PlayerEvents.asset` ให้ทั้งสาม Component และแก้จุดเชื่อม Event ดังนี้
+
+| Component | จุดเชื่อมกับ PlayerEventChannelSO |
+| --- | --- |
+| `PlayerHealth` | หลังอัปเดต HP และสถานะตาย ให้เรียก `RaiseHpChanged(CurrentHp)` และเรียก `RaiseDied()` ครั้งเดียวเมื่อผู้เล่นตาย |
+| `HpHud` | subscribe `HpChanged` ใน `OnEnable` และ unsubscribe ใน `OnDisable` จากนั้นอ่าน HP ปัจจุบันจาก `PlayerHealth` ตอนเปิด HUD |
+| `GameOverHud` | subscribe `Died` ใน `OnEnable` และ unsubscribe ใน `OnDisable` พร้อมอ่าน `PlayerHealth.IsDead` ตอนเปิด HUD |
+
+`ArenaScene` ที่มากับเฉลยใช้ `HpChanged.asset` และ `PlayerDied.asset` แยกกันตามขั้นตอนในบทความ Part B
+
+---
+
 ## สำหรับผู้สอน (Progressive Weekly Push — กันเด็กเห็นเฉลยล่วงหน้า)
 
 เวลา Push ขึ้น GitHub ให้ทยอย Push เฉพาะ Branch/Tag ของสัปดาห์นั้นๆ:
