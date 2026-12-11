@@ -1,9 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// [w2-start] รับผิดชอบเฉพาะการยิง Arcane Bolt และสกิล AOE (Q)
-/// ยังจงใจเก็บ BS-06 (FindObjectsOfType ใน AOE) ไว้รอ W2 และ BS-08 (Instantiate) ไว้รอ W3
-/// </summary>
 public class PlayerShooter : MonoBehaviour
 {
     [Header("Primary Fire")]
@@ -16,6 +13,7 @@ public class PlayerShooter : MonoBehaviour
     [SerializeField] private int aoeDamage = 20;
     [SerializeField] private float aoeCooldown = 3f;
     [SerializeField] private GameObject aoeRingPrefab;
+    [SerializeField] private EnemyRuntimeSet enemySet;
 
     [Header("Audio")]
     [SerializeField] private AudioSource playerSfx;
@@ -26,6 +24,7 @@ public class PlayerShooter : MonoBehaviour
     [SerializeField] private PlayerInputReader input;
     [SerializeField] private PlayerHealth health;
 
+    private readonly List<DirtyEnemy> aoeTargetsBuffer = new List<DirtyEnemy>();
     private float nextFireTime;
     private float nextAoeTime;
 
@@ -37,7 +36,6 @@ public class PlayerShooter : MonoBehaviour
         if (input.IsFireHeld && Time.time >= nextFireTime)
         {
             nextFireTime = Time.time + fireCooldown;
-            // [BS-08] Instantiate ตรงๆ (รอ ObjectPool ใน W3)
             Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
             if (playerSfx != null && castClip != null) playerSfx.PlayOneShot(castClip);
         }
@@ -57,13 +55,21 @@ public class PlayerShooter : MonoBehaviour
 
     private void CastAoeSkill()
     {
-        // [BS-06] ยังใช้ FindObjectsOfType (รอเปลี่ยนเป็น EnemyRuntimeSet ใน W2)
-        foreach (DirtyEnemy enemy in FindObjectsOfType<DirtyEnemy>())
+        if (enemySet == null) return;
+
+        enemySet.CopyTo(aoeTargetsBuffer);
+
+        for (int i = 0; i < aoeTargetsBuffer.Count; i++)
         {
+            DirtyEnemy enemy = aoeTargetsBuffer[i];
+            if (enemy == null || !enemy.isActiveAndEnabled) continue;
+
             if (Vector3.Distance(transform.position, enemy.transform.position) <= aoeRadius)
             {
                 enemy.TakeDamage(aoeDamage);
             }
         }
+
+        aoeTargetsBuffer.Clear();
     }
 }

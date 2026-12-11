@@ -113,12 +113,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e51c1707d5b22b49b7268859e000bb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DirtyEnemy
-  moveSpeed: 3.2
-  maxHp: 30
-  damage: 10
-  scoreReward: 10
-  attackRange: 1.6
-  attackWindup: 0.4
+  data: {fileID: 11400000, guid: ed63446b2c6094c43887e200f72a1215, type: 2}
+  enemySet: {fileID: 11400000, guid: f40b08c24f7a4ed46bb83d526a2218d4, type: 2}
   deathVfxPrefab: {fileID: 8356295442497085692, guid: 5ef1d411def6fbd4eb18c75030ad5e6c, type: 3}
 --- !u!1001 &2825462687042246696
 PrefabInstance:

@@ -1,71 +1,54 @@
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
-/// <summary>
-/// [w2-start] รับผิดชอบเฉพาะ HP และสถานะการตายของ Player (แยกจาก DirtyGameManager)
-/// หมายเหตุ W1: ยังจงใจผูก UI (BS-01) และ AudioSource (BS-04) ตรงๆ ผ่าน Inspector เพื่อรอแก้ใน W2
-/// </summary>
 public class PlayerHealth : MonoBehaviour
 {
     [SerializeField] private int maxHp = 100;
 
-    [Header("UI Wiring (W2 -> Event Channel)")]
-    [SerializeField] private TMP_Text hpText;
-    [SerializeField] private Slider hpBar;
-    [SerializeField] private GameObject gameOverPanel;
+    [Header("Events")]
+    [SerializeField] private IntEventChannelSO hpChangedChannel;
+    [SerializeField] private VoidEventChannelSO playerDiedChannel;
 
-    [Header("Audio Wiring (W2 -> IAudioService)")]
-    [SerializeField] private AudioSource sfxSource;
-    [SerializeField] private AudioClip hitClip;
+    private IAudioService audioService = new NullAudioService();
+    private int? currentHp;
 
-    public int CurrentHp { get; private set; }
+    public int MaxHp => maxHp;
+    public int CurrentHp => currentHp ?? maxHp;
     public bool IsDead { get; private set; }
 
     void Awake()
     {
-        CurrentHp = maxHp;
+        currentHp = maxHp;
         IsDead = false;
+    }
 
-        if (gameOverPanel != null)
-        {
-            gameOverPanel.SetActive(false);
-        }
-
-        RefreshUI();
+    public void Initialize(IAudioService service)
+    {
+        audioService = service ?? new NullAudioService();
     }
 
     public void TakeDamage(int amount)
     {
-        if (IsDead) return;
+        if (IsDead || amount <= 0) return;
 
-        // [BS-04] ยังคง coupling กับ AudioSource ไว้รอ W2
-        sfxSource.PlayOneShot(hitClip);
+        int nextHp = Mathf.Max(0, CurrentHp - amount);
+        currentHp = nextHp;
 
-        CurrentHp = Mathf.Max(0, CurrentHp - amount);
-        if (CurrentHp <= 0)
+        bool diedNow = nextHp <= 0;
+        if (diedNow)
         {
             IsDead = true;
-            if (gameOverPanel != null)
-            {
-                gameOverPanel.SetActive(true);
-            }
         }
 
-        RefreshUI();
-    }
+        audioService.PlayHit();
 
-    private void RefreshUI()
-    {
-        if (hpText != null)
+        if (hpChangedChannel != null)
         {
-            hpText.text = $"HP: {CurrentHp}/{maxHp}";
+            hpChangedChannel.Raise(CurrentHp);
         }
 
-        if (hpBar != null)
+        if (diedNow && playerDiedChannel != null)
         {
-            hpBar.maxValue = maxHp;
-            hpBar.value = CurrentHp;
+            playerDiedChannel.Raise();
         }
     }
 }

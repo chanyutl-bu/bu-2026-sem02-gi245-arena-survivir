@@ -1,10 +1,5 @@
-using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// [w2-start] รับผิดชอบเฉพาะการนับ Wave และเสกศัตรู (ลบ static ออกแล้ว → ปิด BS-03)
-/// ยังจงใจเก็บ BS-06 (FindObjectsOfType) ไว้รอ W2 และ BS-08 (switch + Instantiate) ไว้รอ W3
-/// </summary>
 public class WaveSpawner : MonoBehaviour
 {
     [Header("Enemy Prefabs & Spawn Points")]
@@ -13,27 +8,57 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private Transform[] spawnPoints;
 
     [Header("Scene Wiring")]
-    [SerializeField] private TMP_Text waveText;
     [SerializeField] private PlayerHealth playerHealth;
+    [SerializeField] private ScoreTracker scoreTracker;
+
+    [Header("Events & Runtime Set")]
+    [SerializeField] private IntEventChannelSO waveChangedChannel;
+    [SerializeField] private EnemyRuntimeSet enemySet;
 
     public int CurrentWave { get; private set; }
 
     void Awake()
     {
         CurrentWave = 0;
-        RefreshUI();
+    }
+
+    public void RegisterPlayer(PlayerHealth player)
+    {
+        playerHealth = player;
+    }
+
+    private PlayerHealth GetActivePlayer()
+    {
+        if (playerHealth == null || !playerHealth.isActiveAndEnabled)
+        {
+            return null;
+        }
+
+        return playerHealth;
+    }
+
+    private void HandleEnemyScoreReward(int points)
+    {
+        if (scoreTracker != null)
+        {
+            scoreTracker.AddScore(points);
+        }
     }
 
     void Update()
     {
         if (playerHealth != null && playerHealth.IsDead) return;
+        if (enemySet == null) return;
 
-        // [BS-06] ยังใช้ FindObjectsOfType (รอเปลี่ยนเป็น EnemyRuntimeSet ใน W2)
-        if (FindObjectsOfType<DirtyEnemy>().Length == 0)
+        if (enemySet.Count == 0)
         {
             CurrentWave++;
             SpawnWave(CurrentWave * 3);
-            RefreshUI();
+
+            if (waveChangedChannel != null)
+            {
+                waveChangedChannel.Raise(CurrentWave);
+            }
         }
     }
 
@@ -43,7 +68,6 @@ public class WaveSpawner : MonoBehaviour
 
         for (int i = 0; i < count; i++)
         {
-            // [BS-08] switch + Instantiate (รอเปลี่ยนเป็น Factory + ObjectPool ใน W3)
             int enemyType = Random.Range(0, 2);
             GameObject prefabToSpawn;
             switch (enemyType)
@@ -56,17 +80,16 @@ public class WaveSpawner : MonoBehaviour
                     break;
             }
 
+            if (prefabToSpawn == null) continue;
+
             Transform pt = spawnPoints[Random.Range(0, spawnPoints.Length)];
             Vector3 offset = new Vector3(Random.Range(-1.2f, 1.2f), 0f, Random.Range(-1.2f, 1.2f));
-            Instantiate(prefabToSpawn, pt.position + offset, Quaternion.identity);
-        }
-    }
+            GameObject enemyObj = Instantiate(prefabToSpawn, pt.position + offset, Quaternion.identity);
 
-    private void RefreshUI()
-    {
-        if (waveText != null)
-        {
-            waveText.text = $"Wave: {Mathf.Max(1, CurrentWave)}";
+            if (enemyObj.TryGetComponent<DirtyEnemy>(out DirtyEnemy enemy))
+            {
+                enemy.Initialize(GetActivePlayer, HandleEnemyScoreReward);
+            }
         }
     }
 }

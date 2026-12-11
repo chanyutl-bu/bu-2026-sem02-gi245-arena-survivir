@@ -11,8 +11,8 @@
 | สัปดาห์ | Starter Branch / Tag | Final Branch / Tag | สถานะ & คำอธิบาย |
 | :---: | :--- | :--- | :--- |
 | **Week 1** | `w1-starter` *(ตรงกับ `main`)* | `w1-final` | `w1-starter` มี Bug Seeds `BS-01`..`BS-09` → `w1-final` แยก God-Class / Player และปิด `BS-03` |
-| **Week 2** | `w2-starter` | `w2-final` *(Planned)* | `w2-starter` แตกจาก `w1-final` โดยตรง (เหมือนกันทุกประการ ยกเว้นกรณีต้องเพิ่มไฟล์ตั้งต้นสำหรับ W2) |
-| **Week 3** | `w3-starter` *(Planned)* | `w3-final` *(Planned)* | `w3-starter` แตกจาก `w2-final` (State Machine, Factory + ObjectPool, Command) |
+| **Week 2** | `w2-starter` | `w2-final` | Event Channels, Manual DI, EnemyDataSO และ Enemy Runtime Set |
+| **Week 3** | `w3-starter` | `w3-final` *(Planned)* | `w3-starter` ใช้ commit เดียวกับ `w2-final` เป็นฐานสำหรับ State Machine, Factory + ObjectPool และ Command |
 | **Week 4** | `w4-starter` *(Planned)* | `w4-final` *(Planned)* | `w4-starter` แตกจาก `w3-final` (Mid-Project Requirement Change) |
 
 > **หลักการสำคัญ:** โดยปกติ `w<N>-final` และ `w<N+1>-starter` จะชี้ไปที่โค้ดชุดเดียวกันทุกประการ ยกเว้นเมื่อสัปดาห์ถัดไปต้องเติมไฟล์ตั้งต้นหรือ Asset เพิ่ม (เช่น โมเดลศัตรูใหม่หรือ Prefab เสริม) จึงเพิ่มเฉพาะบน `w<N+1>-starter` โดยไม่ย้อนแก้ประวัติของ `w<N>-final`

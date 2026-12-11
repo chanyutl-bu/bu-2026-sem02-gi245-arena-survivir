@@ -2054,6 +2054,7 @@ GameObject:
   - component: {fileID: 581433298}
   - component: {fileID: 581433297}
   - component: {fileID: 581433296}
+  - component: {fileID: 581433301}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -2093,8 +2094,10 @@ MonoBehaviour:
   - {fileID: 2047567271}
   - {fileID: 864385704}
   - {fileID: 1465278447}
-  waveText: {fileID: 1300102845}
   playerHealth: {fileID: 929967927}
+  scoreTracker: {fileID: 581433298}
+  waveChangedChannel: {fileID: 11400000, guid: 5dc62081fd1ca364d924dba175342fa0, type: 2}
+  enemySet: {fileID: 11400000, guid: f40b08c24f7a4ed46bb83d526a2218d4, type: 2}
 --- !u!114 &581433298
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2107,9 +2110,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86316079625c6ed47a3c41fd6e230270, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScoreTracker
-  scoreText: {fileID: 1350136150}
-  sfxSource: {fileID: 581433299}
-  scoreClip: {fileID: 8300000, guid: 0e6cb5434c2b9ae41b3d24a3a27e05c2, type: 3}
+  scoreChangedChannel: {fileID: 11400000, guid: f6cad102e3c6be8458ac139d1069af1f, type: 2}
 --- !u!82 &581433299
 AudioSource:
   m_ObjectHideFlags: 0
@@ -2222,6 +2223,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &581433301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 581433295}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18c2f24024dc6564983f02719ad736b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameBootstrap
+  scoreTracker: {fileID: 581433298}
+  playerHealth: {fileID: 929967927}
+  sfxSource: {fileID: 581433299}
+  scoreClip: {fileID: 8300000, guid: 0e6cb5434c2b9ae41b3d24a3a27e05c2, type: 3}
+  hitClip: {fileID: 8300000, guid: c12e1f4a7f2cecc41bc35e1e46479469, type: 3}
 --- !u!1001 &604881472
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3056,6 +3074,10 @@ GameObject:
   - component: {fileID: 799418408}
   - component: {fileID: 799418407}
   - component: {fileID: 799418406}
+  - component: {fileID: 799418412}
+  - component: {fileID: 799418411}
+  - component: {fileID: 799418410}
+  - component: {fileID: 799418409}
   m_Layer: 0
   m_Name: HUDCanvas
   m_TagString: Untagged
@@ -3153,6 +3175,67 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
+--- !u!114 &799418409
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 799418404}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e93d65b3cc1b174bb471e0a82916b89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaveHud
+  waveText: {fileID: 1300102845}
+  waveSpawner: {fileID: 581433297}
+  waveChangedChannel: {fileID: 11400000, guid: 5dc62081fd1ca364d924dba175342fa0, type: 2}
+--- !u!114 &799418410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 799418404}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79dffb72da8c245479e666e8f9f13b48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameOverHud
+  gameOverPanel: {fileID: 772183247}
+  playerHealth: {fileID: 929967927}
+  playerDiedChannel: {fileID: 11400000, guid: 5d487fdd7d746474b9d77ec767c1f078, type: 2}
+--- !u!114 &799418411
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 799418404}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24ea26070adffc143990822a1cd970d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HpHud
+  hpText: {fileID: 1245915003}
+  hpBar: {fileID: 790498313}
+  playerHealth: {fileID: 929967927}
+  hpChangedChannel: {fileID: 11400000, guid: c7ed7b9c41e5d044f8763c280b078fbd, type: 2}
+--- !u!114 &799418412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 799418404}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1cbf5bc9506db94a82f2cdf1e5df6b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScoreHud
+  scoreText: {fileID: 1350136150}
+  scoreTracker: {fileID: 581433298}
+  scoreChangedChannel: {fileID: 11400000, guid: f6cad102e3c6be8458ac139d1069af1f, type: 2}
 --- !u!1 &800326130
 GameObject:
   m_ObjectHideFlags: 0
@@ -3869,11 +3952,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHp: 100
-  hpText: {fileID: 1245915003}
-  hpBar: {fileID: 790498313}
-  gameOverPanel: {fileID: 772183247}
-  sfxSource: {fileID: 581433299}
-  hitClip: {fileID: 8300000, guid: c12e1f4a7f2cecc41bc35e1e46479469, type: 3}
+  hpChangedChannel: {fileID: 11400000, guid: c7ed7b9c41e5d044f8763c280b078fbd, type: 2}
+  playerDiedChannel: {fileID: 11400000, guid: 5d487fdd7d746474b9d77ec767c1f078, type: 2}
 --- !u!114 &929967928
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3908,6 +3988,7 @@ MonoBehaviour:
   aoeDamage: 20
   aoeCooldown: 3
   aoeRingPrefab: {fileID: 3338369820832341717, guid: fc3eea492e770a547809a20209095464, type: 3}
+  enemySet: {fileID: 11400000, guid: f40b08c24f7a4ed46bb83d526a2218d4, type: 2}
   playerSfx: {fileID: 929967933}
   castClip: {fileID: 8300000, guid: 848c7c357a04c78459d1858c28043ab9, type: 3}
   aoeClip: {fileID: 8300000, guid: 8a5c710c05fd4794abb5a0b0c728350d, type: 3}
