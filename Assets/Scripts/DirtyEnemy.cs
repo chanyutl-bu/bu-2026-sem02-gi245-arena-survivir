@@ -14,7 +14,7 @@ public class DirtyEnemy : MonoBehaviour
     private IEnemyState dead;
     private IEnemyState currentState;
     private int currentHp;
-    private PlayerHealth playerHealth;
+    private Func<PlayerHealth> targetProvider;
     private Action<int> scoreCallback;
     private Action<DirtyEnemy> returnToPool;
     private HitFlash hitFlash;
@@ -43,11 +43,11 @@ public class DirtyEnemy : MonoBehaviour
     }
 
     public void PrepareForSpawn(
-        PlayerHealth target, Action<int> onScore, Action<DirtyEnemy> release)
+        Func<PlayerHealth> getTarget, Action<int> onScore, Action<DirtyEnemy> release)
     {
         EnsureStates();
         currentHp = MaxHp;
-        playerHealth = target;
+        targetProvider = getTarget;
         scoreCallback = onScore;
         returnToPool = release;
         ChangeState(chase);
@@ -72,12 +72,13 @@ public class DirtyEnemy : MonoBehaviour
 
     internal PlayerHealth ResolveTarget()
     {
-        if (playerHealth == null || !playerHealth.isActiveAndEnabled || playerHealth.IsDead)
+        PlayerHealth target = targetProvider?.Invoke();
+        if (target == null || !target.isActiveAndEnabled || target.IsDead)
         {
             return null;
         }
 
-        return playerHealth;
+        return target;
     }
 
     internal float DistanceTo(PlayerHealth target) =>

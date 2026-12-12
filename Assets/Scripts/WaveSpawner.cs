@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class WaveSpawner : MonoBehaviour
 {
@@ -8,12 +10,14 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private Transform[] spawnPoints;
 
     [Header("Scene Wiring")]
-    [SerializeField] private PlayerHealth playerHealth;
+    [SerializeField] private GameBootstrap gameBootstrap;
     [SerializeField] private ScoreTracker scoreTracker;
 
     [Header("Events & Runtime Set")]
     [SerializeField] private IntEventChannelSO waveChangedChannel;
     [SerializeField] private EnemyRuntimeSet enemySet;
+
+    private Func<PlayerHealth> targetProvider;
 
     public int CurrentWave { get; private set; }
 
@@ -26,6 +30,13 @@ public class WaveSpawner : MonoBehaviour
             return;
         }
 
+        if (gameBootstrap == null)
+        {
+            Debug.LogError("Assign the GameBootstrap that provides the current player.", this);
+            enabled = false;
+            return;
+        }
+
         foreach (EnemyKind kind in enemyKinds)
         {
             if (enemyFactory.Supports(kind)) continue;
@@ -34,6 +45,8 @@ public class WaveSpawner : MonoBehaviour
             enabled = false;
             return;
         }
+
+        targetProvider = gameBootstrap.GetCurrentPlayer;
     }
 
     private void HandleEnemyScoreReward(int points)
@@ -43,8 +56,9 @@ public class WaveSpawner : MonoBehaviour
 
     private void Update()
     {
-        if (playerHealth != null && playerHealth.IsDead) return;
         if (enemySet == null || enemySet.Count != 0) return;
+        PlayerHealth player = targetProvider();
+        if (player != null && player.IsDead) return;
 
         CurrentWave++;
         SpawnWave(CurrentWave * 3);
@@ -59,7 +73,7 @@ public class WaveSpawner : MonoBehaviour
             EnemyKind kind = enemyKinds[Random.Range(0, enemyKinds.Length)];
             Transform point = spawnPoints[Random.Range(0, spawnPoints.Length)];
             Vector3 offset = new Vector3(Random.Range(-1.2f, 1.2f), 0f, Random.Range(-1.2f, 1.2f));
-            enemyFactory.Spawn(kind, point.position + offset, playerHealth, HandleEnemyScoreReward);
+            enemyFactory.Spawn(kind, point.position + offset, targetProvider, HandleEnemyScoreReward);
         }
     }
 }

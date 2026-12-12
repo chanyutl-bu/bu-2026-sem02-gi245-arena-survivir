@@ -46,12 +46,13 @@ public sealed class EnemyFactory : MonoBehaviour
 
     public bool Supports(EnemyKind kind) => pools.ContainsKey(kind);
 
-    public DirtyEnemy Spawn(EnemyKind kind, Vector3 position, PlayerHealth playerHealth, Action<int> onScore)
+    public DirtyEnemy Spawn(
+        EnemyKind kind, Vector3 position, Func<PlayerHealth> targetProvider, Action<int> onScore)
     {
         ObjectPool<DirtyEnemy> pool = pools[kind];
         DirtyEnemy enemy = pool.Get();
         enemy.transform.SetPositionAndRotation(position, Quaternion.identity);
-        enemy.PrepareForSpawn(playerHealth, onScore, pool.Release);
+        enemy.PrepareForSpawn(targetProvider, onScore, pool.Release);
         enemy.gameObject.SetActive(true);
         return enemy;
     }

@@ -11,9 +11,11 @@ public class GameBootstrap : MonoBehaviour
     [SerializeField] private AudioClip scoreClip;
     [SerializeField] private AudioClip hitClip;
 
+    private IAudioService audioService = new NullAudioService();
+
     void Awake()
     {
-        IAudioService audioService = sfxSource != null
+        audioService = sfxSource != null
             ? (IAudioService)new UnityAudioService(sfxSource, scoreClip, hitClip)
             : new NullAudioService();
 
@@ -22,6 +24,14 @@ public class GameBootstrap : MonoBehaviour
             scoreTracker.Initialize(audioService);
         }
 
+        RegisterPlayer(playerHealth);
+    }
+
+    public PlayerHealth GetCurrentPlayer() => playerHealth;
+
+    public void RegisterPlayer(PlayerHealth player)
+    {
+        playerHealth = player;
         if (playerHealth != null)
         {
             playerHealth.Initialize(audioService);

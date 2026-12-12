@@ -2094,7 +2094,7 @@ MonoBehaviour:
   - {fileID: 2047567271}
   - {fileID: 864385704}
   - {fileID: 1465278447}
-  playerHealth: {fileID: 929967927}
+  gameBootstrap: {fileID: 581433301}
   scoreTracker: {fileID: 581433298}
   waveChangedChannel: {fileID: 11400000, guid: 5dc62081fd1ca364d924dba175342fa0, type: 2}
   enemySet: {fileID: 11400000, guid: f40b08c24f7a4ed46bb83d526a2218d4, type: 2}
